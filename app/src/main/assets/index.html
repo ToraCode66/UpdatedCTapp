@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit Tracks Tools · HACKS-RC</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--tx:#1b1c1e;--mu:#6b6e73;--ac:#d4380d;--bd:#dcdcd6;--rc:#e8f0ff;--rct:#1d4ed8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141516;--card:#1d1f21;--tx:#e8e8e6;--mu:#9a9da3;--ac:#ff7a45;--bd:#33363a;--rc:#1c2640;--rct:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141516;--card:#1d1f21;--tx:#e8e8e6;--mu:#9a9da3;--ac:#ff7a45;--bd:#33363a;--rc:#1c2640;--rct:#8fb0ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;max-width:1100px}
+h1{font-size:18px;margin:0 0 2px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 6px}
+.sub,.note{color:var(--mu);font-size:12px}.sub{margin-bottom:10px}
+.bar,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+select,input[type=number],input[type=search],button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:5px 8px}
+input[type=number]{width:60px}button{cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+.c{display:block}.c span{display:flex;justify-content:space-between;gap:6px;font-size:12px}.c select{width:100%}
+.c em{font-style:normal;color:var(--mu);font-size:11px;font-family:ui-monospace,monospace;white-space:nowrap}
+.c input{width:calc(100% - 38px);vertical-align:middle;accent-color:var(--ac)}.c output{display:inline-block;width:34px;text-align:right;font-size:12px;color:var(--mu)}
+.c.rc span:first-child::after{content:"RC";margin-left:5px;font-size:9px;padding:1px 4px;border-radius:4px;background:var(--rc);color:var(--rct)}
+.sp{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;white-space:nowrap}
+code{font-family:ui-monospace,monospace;font-size:12px}
+#log{font:11px ui-monospace,monospace;color:var(--mu);height:64px;overflow:auto;white-space:pre}
+.pill{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--bd)}li{margin-bottom:4px}
+.kb button{min-width:38px;padding:14px 6px;touch-action:none;user-select:none}.pad button{width:84px;height:70px;touch-action:none;user-select:none}
+details{margin:6px 0}summary{cursor:pointer;font-size:13px}
+.kn{display:flex;flex-direction:column;align-items:center;text-align:center;touch-action:none;user-select:none;cursor:ns-resize;gap:2px;min-width:0}
+.kn svg{width:100%;max-width:54px}.kn circle{fill:#3a3d44;stroke:#6b6f78;stroke-width:2}.kn line{stroke:var(--ac);stroke-width:3;stroke-linecap:round}
+.kn .kl{font-size:10px;line-height:1.15;min-height:24px}.kn .kv{font-size:10px;color:var(--mu);min-height:12px}.kn.off{opacity:.45;cursor:default}.kn.off line{stroke:var(--mu)}
+.unit{--card:#3a3c41;--tx:#e6e6e3;--bd:#17181a;--mu:#9a9da3;--ac:#ff7a45;display:grid;gap:12px;background:linear-gradient(160deg,#26282c,#17181a);border:1px solid #0a0a0b;border-radius:20px;padding:16px;color:var(--tx);box-shadow:0 8px 24px #0006,inset 0 1px 0 #ffffff12}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#aeb1b8}.brand b{font-size:16px;letter-spacing:.12em;color:#e6e6e3}
+.top{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}.mk{display:grid;gap:10px;width:84px}.mc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px}
+.rowA,.rowB{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.bw{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.hb{width:100%;height:40px;border-radius:9px;border:1px solid #0b0b0c;background:linear-gradient(#45474d,#34363b);color:#e6e6e3;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;padding:6px 2px 0;line-height:1.1;position:relative;box-shadow:0 2px 0 #0b0b0c}
+.hb::before{content:"";position:absolute;left:32%;right:32%;top:4px;height:3px;border-radius:2px;background:#202124}
+.hb.on::before{background:var(--ac);box-shadow:0 0 6px var(--ac)}.hb.tk.on::before{background:var(--tc);box-shadow:0 0 6px var(--tc)}.hb.rd.on::before{background:#e53935;box-shadow:0 0 6px #e53935}.hb:active{transform:translateY(1px);box-shadow:none}
+.bc{font-size:9px;color:var(--ac);min-height:11px;text-align:center;line-height:1.1}.bs{font-size:8px;color:var(--mu);min-height:10px;text-align:center;line-height:1.1}
+.main{display:grid;grid-template-columns:minmax(90px,2fr) minmax(0,8fr);gap:14px;align-items:stretch}
+.lb{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:space-between}.pl{grid-column:1/-1}
+.hpad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.hp{aspect-ratio:1;padding:2px;font-size:10px;touch-action:none;user-select:none;overflow:hidden;border-radius:9px;border:1px solid #0b0b0c;background:linear-gradient(#35373c,#2a2c30);color:#8d9097;box-shadow:inset 0 1px 0 #ffffff14}
+.hp.ky{background:color-mix(in srgb,var(--tc) 30%,#2b2d31);color:#e6e6e3}.hp.on,.hp.dn{background:var(--tc);color:#111;box-shadow:0 0 12px var(--tc)}.hp.mu{opacity:.4}.hp.no{opacity:.4}.hp.ph{outline:2px solid #fff}.hp.sel{outline:2px solid var(--ac)}
+.unit{max-width:960px;margin:0 auto;width:100%}.panel{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-items:center}.panel .c2{grid-column:2}.panel .pl{grid-column:1/3}.panel .hp{width:100%}
+@media (max-width:700px){.panel{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.panel .sp{display:none}.panel .c2,.panel .pl{grid-column:auto}.panel .ra{order:1}.panel .rb{order:2}.panel .hp{order:3}.panel .misc{order:4}}
+.panel .pl{grid-column:10}.panel .ks{display:flex;justify-content:center}.panel .ks .kn{width:100%;max-width:92px}.panel .kn svg{max-width:52px}
+@media (max-width:700px){.panel .ks.m1,.panel .ks.m2{grid-column:span 4;order:2}.panel .ks{order:1;grid-column:span 2}.panel .ra{order:3}.panel .rb{order:4}.panel .hp{order:5}.panel .misc{order:6}.panel .pl{grid-column:auto}}
+.panel .r3,.panel .r4,.panel .r5,.panel .r6,.panel .r7{grid-column:10}.panel .r3{grid-row:3}.panel .r4{grid-row:4}.panel .r5{grid-row:5}.panel .r6{grid-row:6}.panel .r7{grid-row:7}
+.hp.dn{background:#fff!important;color:#111!important;box-shadow:0 0 12px #fff!important}
+@media (max-width:700px){.panel .r3,.panel .r4,.panel .r5,.panel .r6,.panel .r7{grid-column:auto;grid-row:auto}}
+@media (max-width:700px){.rowA,.rowB{grid-template-columns:repeat(5,minmax(0,1fr))}.main{grid-template-columns:1fr}.lb{grid-template-columns:repeat(4,1fr)}.mc{gap:6px}.hp{font-size:8px}.top{grid-template-columns:1fr}.mk{grid-template-columns:1fr 1fr;width:auto}}
+</style>
+</head>
+<body>
+<h1>Circuit Tracks Tools · HACKS-RC edition</h1>
+<div class="sub">Web MIDI controller for the Novation Circuit Tracks: every stock CC/NRPN from Novation’s Programmer’s Reference v3, plus the extras of the unofficial CIRCUIT-HACKS RC4 firmware. Open in its own tab in Chrome or Edge.</div>
+<div class="box">
+ <div class="bar"><select id="mo"><option>No MIDI output</option></select><select id="mi"><option>No MIDI input</option></select><button id="cn">Connect MIDI</button><span class="pill" id="st">not connected</span><span style="flex:1"></span>Firmware: <button id="fs">Stock 1.2.1</button><button id="fr" class="on">HACKS RC4</button></div>
+ <div class="row" id="chs"></div><div id="diag" class="note" style="margin-bottom:6px"></div><div id="log"></div>
+</div>
+<div class="row" id="tabs"></div><div id="view"></div>
+
+<script>
+const S={s1:1,s2:2,m1:3,m2:4,dr:10,pr:16},CHN={s1:"Synth 1",s2:"Synth 2",m1:"MIDI 1",m2:"MIDI 2",dr:"Drums",pr:"Project / FX"};
+let out=null,inp=null,rc=true,tab="hw",C=[];
+const sel={syn:"s1",mid:"m1",eng:"osc",drum:0,mslot:1,mac:1,kt:"s1",oct:4,pg:"s1"};
+const $=s=>document.querySelector(s);
+const seq=(p,n,s=1)=>Array.from({length:n},(_,i)=>p+" "+(i+s));
+const LI={
+W:["sine","triangle","saw","saw 9:1","saw 8:2","saw 7:3","saw 6:4","saw 5:5","saw 4:6","saw 3:7","saw 2:8","saw 1:9","pulse width","square","sine table","analogue pulse","analogue sync","tri-saw blend","digital nasty 1","digital nasty 2","digital saw-square",...seq("digital vocal",6),...seq("random collection",3)],
+L:["sine","triangle","sawtooth","square","random S/H","time S/H","piano envelope",...seq("sequence",7),...seq("alternative",8),"chromatic","chromatic 16","major","major 7","minor 7","min arp 1","min arp 2","diminished","dec minor","minor 3rd","pedal","4ths","4ths x12","1625 maj","1625 min","2511"],
+D:["diode","valve","clipper","cross-over","rectifier","bit reducer","rate reducer"],
+F:["LP 12 dB","LP 24 dB","BP 6/6 dB","BP 12/12 dB","HP 12 dB","HP 24 dB"],
+S:["Direct","(1)","(2)","(3)","Velocity","Keyboard","LFO 1 +","LFO 1 ±","LFO 2 +","LFO 2 ±","Amp env","Filter env","Envelope 3"],
+M:"Pitch osc 1+2;Pitch osc 1;Pitch osc 2;V-sync 1;V-sync 2;PW/index 1;PW/index 2;Level osc 1;Level osc 2;Noise level;Ring mod level;Filter drive;Filter freq;Resonance;LFO 1 rate;LFO 2 rate;Amp env decay;Filter env decay".split(";")};
+const DEST="Portamento rate:c5;Post FX level:c59;Osc 1 wave interpolate:c20;Osc 1 pulse width index:c21;Osc 1 virtual sync depth:c22;Osc 1 density:c24;Osc 1 density detune:c25;Osc 1 semitones:c26;Osc 1 cents:c27;Osc 2 wave interpolate:c30;Osc 2 pulse width index:c31;Osc 2 virtual sync depth:c33;Osc 2 density:c35;Osc 2 density detune:c36;Osc 2 semitones:c37;Osc 2 cents:c39;Osc 1 level:c51;Osc 2 level:c52;Ring mod level:c54;Noise level:c56;Filter frequency:c74;Filter resonance:c71;Filter drive:c63;Filter tracking:c69;Env 2 to filter freq:c79;Env 1 attack:c73;Env 1 decay:c75;Env 1 sustain:c70;Env 1 release:c72;Env 2 attack:n0:1;Env 2 decay:n0:2;Env 2 sustain:n0:3;Env 2 release:n0:4;Env 3 delay:n0:14;Env 3 attack:n0:15;Env 3 decay:n0:16;Env 3 sustain:n0:17;Env 3 release:n0:18;LFO 1 rate:n0:76;LFO 1 rate sync:n0:77;LFO 1 slew rate:n0:72;LFO 2 rate:n0:85;LFO 2 rate sync:n0:86;LFO 2 slew rate:n0:81;Distortion level:c91;Chorus level:c93;Chorus rate:n1:25;Chorus feedback:n1:27;Chorus mod depth:n1:28;Chorus delay:n1:29".split(";").map(s=>{const i=s.indexOf(":");return[s.slice(0,i),s.slice(i+1)]});
+// syntax per line: name;code;max;extra   extra: b = bipolar(-64..63) | r52:76 = raw range | =LIST or =a,b,c[@base] = menu
+const SY={
+"Voice":`Polyphony mode;c3;2;=Mono,Mono AG,Poly
+Portamento rate;c5;127
+Pre-glide (64 = 0);c9;76;r52:76
+Keyboard octave (64 = 0);c13;69;r58:69`,
+"Oscillator 1":`Wave;c19;29;=W
+Wave interpolate;c20;127
+Pulse width index;c21;127;b
+Virtual sync depth;c22;127
+Density;c24;127
+Density detune;c25;127
+Semitones;c26;127;b
+Cents;c27;127;b
+Pitchbend range (64 = 0);c28;76;r52:76`,
+"Oscillator 2":`Wave;c29;29;=W
+Wave interpolate;c30;127
+Pulse width index;c31;127;b
+Virtual sync depth;c33;127
+Density;c35;127
+Density detune;c36;127
+Semitones;c37;127;b
+Cents;c39;127;b
+Pitchbend range (64 = 0);c40;76;r52:76`,
+"Mixer":`Osc 1 level;c51;127
+Osc 2 level;c52;127
+Ring mod level;c54;127
+Noise level;c56;127
+Pre FX level (−12…+18 dB);c58;82;r52:82
+Post FX level (−12…+18 dB);c59;82;r52:82`,
+"Filter":`Routing;c60;2;=Normal,Osc 1 bypasses,Osc 1+2 bypass
+Drive;c63;127
+Drive type;c65;6;=D
+Type;c68;5;=F
+Frequency;c74;127
+Tracking;c69;127
+Resonance;c71;127
+Q normalise;c78;127
+Env 2 → frequency;c79;127;b`,
+"Envelopes":`Env 1 velocity;c108;127;b
+Env 1 attack;c73;127
+Env 1 decay;c75;127
+Env 1 sustain;c70;127
+Env 1 release;c72;127
+Env 2 velocity;n0:0;127;b
+Env 2 attack;n0:1;127
+Env 2 decay;n0:2;127
+Env 2 sustain;n0:3;127
+Env 2 release;n0:4;127
+Env 3 delay;n0:14;127
+Env 3 attack;n0:15;127
+Env 3 decay;n0:16;127
+Env 3 sustain;n0:17;127
+Env 3 release;n0:18;127`,
+"LFO 1":`Waveform;n0:70;37;=L
+Phase offset (3° steps);n0:71;119
+Slew rate;n0:72;127
+Delay;n0:74;127
+Delay sync;n0:75;35
+Rate;n0:76;127
+Rate sync;n0:77;35
+One shot;n0:122;1;=Off,On@12
+Key sync;n0:122;1;=Off,On@14
+Common sync;n0:122;1;=Off,On@16
+Delay trigger;n0:122;1;=Off,On@18
+Fade mode;n0:123;3;=Fade in,Fade out,Gate in,Gate out`,
+"LFO 2":`Waveform;n0:79;37;=L
+Phase offset (3° steps);n0:80;119
+Slew rate;n0:81;127
+Delay;n0:83;127
+Delay sync;n0:84;35
+Rate;n0:85;127
+Rate sync;n0:86;35
+One shot;n0:122;1;=Off,On@22
+Key sync;n0:122;1;=Off,On@24
+Common sync;n0:122;1;=Off,On@26
+Delay trigger;n0:122;1;=Off,On@28
+Fade mode;n0:123;3;=Fade in,Fade out,Gate in,Gate out@4`,
+"Distortion, chorus & EQ":`Distortion level;c91;127
+Distortion type;n1:0;6;=D
+Distortion compensation;n1:1;127
+Chorus level;c93;127
+Chorus type;n1:24;1;=Phaser,Chorus
+Chorus rate;n1:25;127
+Chorus rate sync;n1:26;35
+Chorus feedback;n1:27;127;b
+Chorus mod depth;n1:28;127
+Chorus delay;n1:29;127
+EQ bass frequency;n0:104;127
+EQ bass level;n0:105;127;b
+EQ mid frequency;n0:106;127
+EQ mid level;n0:107;127;b
+EQ treble frequency;n0:108;127
+EQ treble level;n0:109;127;b`};
+const PR={
+"Reverb":`Synth 1 send;c88;127
+Synth 2 send;c89;127
+Drum 1 send;c90;127
+Drum 2 send;c106;127
+Drum 3 send;c109;127
+Drum 4 send;c110;127
+Type;n1:18;5;=Chamber,Small room,Large room,Small hall,Large hall,Great hall
+Decay;n1:19;127
+Damping;n1:20;127`,
+"Delay":`Synth 1 send;c111;127
+Synth 2 send;c112;127
+Drum 1 send;c113;127
+Drum 2 send;c114;127
+Drum 3 send;c115;127
+Drum 4 send;c116;127
+Time;n1:6;127
+Time sync;n1:7;35
+Feedback;n1:8;127
+Width;n1:9;127
+Left–right ratio;n1:10;12;=1:1,4:3,3:4,3:2,2:3,2:1,1:2,3:1,1:3,4:1,1:4,1:OFF,OFF:1
+Slew rate;n1:11;127`,
+"Master filter, mixer & misc":`Master filter freq (0-63 LP · 64 off · 65-127 HP);c74;127
+Master filter resonance;c71;127
+Synth 1 level;c12;127
+Synth 2 level;c14;127
+Synth 1 pan;c117;127;b
+Synth 2 pan;c118;127;b
+FX bypass;n1:21;1;=FX enabled,FX disabled`,
+"Sidechain · Synth 1":`Source;n2:55;4;=Drum 1,Drum 2,Drum 3,Drum 4,Off
+Attack;n2:56;127
+Hold;n2:57;127
+Decay;n2:58;127
+Depth;n2:59;127`,
+"Sidechain · Synth 2":`Source;n2:65;4;=Drum 1,Drum 2,Drum 3,Drum 4,Off
+Attack;n2:66;127
+Hold;n2:67;127
+Decay;n2:68;127
+Depth;n2:69;127`,
+"Audio inputs (channel not stated in the guide: assumed project)":`Audio 1 level;c13;127
+Audio 2 level;c15;127
+Audio 1 reverb;c31;127
+Audio 2 reverb;c32;127
+Audio 1 delay;c33;127
+Audio 2 delay;c34;127
+Audio 1 pan;c35;127
+Audio 2 pan;c36;127`};
+const DC=[[8,12,14,15,16,17,77],[18,23,34,40,42,43,78],[44,45,46,47,48,49,79],[50,53,55,57,61,76,80]];
+const DN=["Patch select;63","Level;127","Pitch;127;b","Decay;127","Distortion;127","EQ;127;b","Pan;127;b"];
+const DRM=[[1,"Env → pitch",127,"64 = 0"],[2,"Ring mod freq",127,""],[3,"LFO amount",127,"&gt;64 tremolo, &lt;64 vibrato (RC4: start scan)"],[4,"LFO speed",127,"bipolar (RC4): right free, left synced"],[5,"Env → cutoff",127,"64 = 0"],[6,"Resonance",127,""],[7,"Envelope shape",127,"64 = centre"],[8,"Ring mod amount",127,""],[9,"Filter mode",4,"0 tilt EQ, 1 BP, 2 notch, 3 comb, 4 DJ"],[10,"Sample start",120,"/128"],[11,"Bitcrush",15,""],[12,"Distortion type",3,"0 stock, 1 soft, 2 hard, 3 fold"],[13,"Cut from end",120,"RC2+"],[14,"Attack",127,"RC2+"]];
+const FXN=[["Gater",["Division","Depth","Width","Smoothing"]],["Auto-Filter",["Speed","Depth","Resonance","Centre"]],["Digitise",["Sample rate","Bits","Delay throw","Envelope"]],["Phaser",["Speed","Depth","Feedback","Mix"]],["Glitch",["Speed","Repeat","Delay","Chaos / overload"]]];
+// MIDI engine: [code number, name, granular name, message, knob position]
+const N=[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34],P={};
+[["Filter","","c74","1/K5"],["Resonance","","c71","1/K6"],["Env → filter","","c79","1/K4"],["LFO → filter","","n4:4","1/Sh+K4"],["Attack","","c73","1/K1"],["Decay","","c75","1/Sh+K2"],["Sustain","","c70","1/Sh+K1"],["Release","","c72","1/K2"],["Effect amount","","c91","1/K8"],["VCA gain","","c59","1/Sh+K6"],["LFO speed","","n0:76","1/K7"],["LFO → level","","n4:12","1/Sh+K3"],["Effect type","","n4:13","1/Sh+K8"],["Env → level","","n4:15","1/K3"],["Filter type","","n4:16","1/Sh+K5"],["TUNE","pitch","c26","2/K1"],["FINE","size","c27","2/Sh+K1"],["WAVE","position","c20","2/K7"],["SHAPE","density","c21","2/K2"],["LFO → pitch","scan","n4:21","2/K5"],["Env → pitch","env → position","n4:22","2/K3"],["Env → shape","zone","n4:23","2/K4"],["LFO → shape","LFO → position","n4:24","2/K6"],["Env → morph","source","n4:25","2/Sh+K8"],["LFO → morph","note mode","n4:26","2/K8"],["TUNE 2","LFO → size","c37","3/K1"],["FINE 2","fine","c39","3/K5"],["WAVE 2","stereo spread","c30","3/K7"],["SHAPE 2","window","c31","3/K2"],["MIX OSC 1↔2","","c52","2/Sh+K2 · 3/K3"],["BITSYNC","","n4:32","2/Sh+K3 · 3/K6"],["FM amount","position spread","n4:33","3/K4"],["RING","reverse / pitch spread","c54","3/K8"]].forEach((r,i)=>P[N[i]]=r);
+const P1=[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16],OSC=[17,18,19,20,21,22,23,24,25,26];
+const ENGS={
+line:["Line input (processed audio in)","Page 1 only: filter, envelopes, LFO, effect.",P1,{}],
+osc:["Oscillator","Morphing oscillator sine → triangle → saw (up to 7-saw supersaw) → pulse, with wavefolding. Two paraphonic notes.",P1.concat(OSC),{}],
+osc2:["Two oscillators","Oscillator 1 + 2 with FM, sync, ring and mix (pages 2-3).",P1.concat(OSC,[27,28,29,30,31,32,33,34]),{}],
+va:["VA-drum","Percussive variant of the oscillator: one-shot VCA, own decay envelopes for pitch (Sustain knob) and filter (Release knob), white noise and random values in place of the LFO.",P1.concat(OSC),{7:"Sustain · pitch decay",8:"Release · filter decay"}],
+gran:["Granular","Up to 16 grains per track from a pack sample or the live capture. Labels below are the granular meanings of the shared numbers.",P1.concat([17,18,19,20,21,22,23,24,25,26,27,28,29,30,33,34]),{G:1}],
+samp:["Sample","Plays a pack sample one-shot at the pitch of each note (pick it in the expanded Note view, pads 17-32; C3 = as recorded).",P1.concat([17,19]),{19:"WAVE · stereo width (RC4)"}],
+fm:["4-operator FM (RC4)","FM-specific knobs have no CC/NRPN (see notes). These shared controls still apply: ADSR, filter, pitch, and SHAPE-family brightness.",P1.concat([17,18,20,22,21,23,24]),{20:"SHAPE · FM brightness",23:"Env → shape · brightness",24:"LFO → shape · brightness"}],
+fxs:["FX sequencer","No sound and no CC/NRPN: the track’s step-drummer picks a Master FX bottom-row slot for each pair of steps, played on steps with a note.",[],{}]};
+const FMALG="stack 4→3→2→1;3+4→2→1 (brass);4→1+3→2→1 (e-piano);4→3→1 & 2→1 (bass);two stacks (e-piano 2);4→1,2,3 (pad);4→3 + 2,1 alone (harpsichord);organ, 4 carriers;kick;snare;metal / hi-hat;tom / zap;bell;tubular bell;strings;ensemble".split(";");
+const MMD=[];for(let i=1;i<=20;i++){const n=211+5*(i-1)+3;MMD.push(["Mod matrix "+i+" depth","n"+(n>>7)+":"+(n&127)])}
+const ALLD=DEST.concat(MMD);
+
+// ---------- helpers ----------
+const A=c=>c[0]==="c"?{t:"cc",a:+c.slice(1)}:{t:"n",a:+c.slice(1).split(":")[0],b:+c.slice(1).split(":")[1]};
+const tag=x=>x.t==="cc"?"CC "+x.a:"NRPN "+x.a+":"+x.b;
+function ctl(label,x,max,k,o={}){const i=C.push({...x,k,bias:o.bias||0})-1,mn=o.min||0,v=o.v||0,rcc=o.rc?" rc":"",hd=`<label class="c${rcc}"><span>${label}<em>${tag(x)}</em></span>`;
+ if(o.en){const b=o.base||0;return hd+`<select data-i=${i}>${o.en.map((t,j)=>`<option value=${b+j}>${t}</option>`).join("")}</select></label>`}
+ return hd+`<input type=range data-i=${i} min=${mn} max=${max} value=${v}><output>${v}</output></label>`}
+function it(n,c,m,k,x="",rcf){const o={rc:rcf};
+ if(x[0]==="="){const[l,b=0]=x.slice(1).split("@");o.en=LI[l]||l.split(",");o.base=+b}
+ else if(x==="b"){o.min=-64;o.bias=64;m=63}else if(x[0]==="r"){const[lo,hi]=x.slice(1).split(":");o.min=+lo;o.v=+lo;m=+hi}
+ return ctl(n,A(c),m,k,o)}
+const P2=t=>t.trim().split("\n").map(l=>l.split(";"));
+const grp=(t,txt,k,rcf)=>`<div class=box><h2>${t}</h2><div class=grid>${P2(txt).map(([n,c,m,x])=>it(n,c,+m,k,x,rcf)).join("")}</div></div>`;
+const head=t=>`<h2>${t}</h2>`;
+const chSel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${v}"${v==cur?" selected":""}>${t}</option>`).join("")}</select>`;
+function log(s){const l=$("#log");l.textContent+=s+"\n";l.scrollTop=1e9}
+function raw(b){if(out)try{out.send(b)}catch(e){log("send error: "+e.message)}}
+function tx(c,v){const ch=S[c.k]-1,val=Math.max(0,Math.min(127,v+c.bias));
+ if(c.t==="cc")raw([0xB0|ch,c.a,val]);else{raw([0xB0|ch,99,c.a]);raw([0xB0|ch,98,c.b]);raw([0xB0|ch,6,val])}
+ log(`ch${S[c.k]} ${tag(c)} = ${val}${out?"":"  (no output connected)"}`)}
+const synSel=()=>chSel("syn",[["s1","Synth 1"],["s2","Synth 2"]],sel.syn);
+
+// ---------- views ----------
+const V={
+hw(){return `<div class=note style="margin-bottom:8px">Virtual panel of the Circuit Tracks (layout rebuilt from the guide’s drawing, one knob above each pad column). It is a working instrument: pads, steps, patterns and the transport run an <b>in-app sequencer</b> that plays your device over MIDI, and sends MIDI clock. Your firmware sends a SysEx message for the main view buttons, so the panel <b>follows the view you pick on the device</b> (needs SysEx permission and the MIDI input selected). Buttons with no message (Octave, Clear, Duplicate, Save, Projects, Record, 1-16 / 17-32, second press of Scales and Mixer) are not reported, so those sub-views are not tracked. <b>Follow device</b> also jumps to the track, view and knob you touch (keep CC and note Tx on).</div>
+<div class=row><label>BPM <input type=number id=bpm min=20 max=300 value=${Q.bpm}></label><label>Swing <input type=range id=swg min=50 max=75 value=${Q.swing}></label><label><input type=checkbox id=ckx ${Q.clk?"checked":""}> Send MIDI clock</label><label><input type=checkbox id=sqx ${Q.seq?"checked":""}> Run app sequencer</label><label><input type=checkbox id=hwf ${H.follow?"checked":""}> Follow device</label></div><div class=box id=hwp style="padding:0;border:0;background:none"></div>`},
+play(){const k=sel.kt,pg=sel.pg,keys=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<button data-note=${12*sel.oct+12+i} data-ch="${k}">${"C C#D D#E F F#G G#A A#B C".match(/.{1,2}/g)[i].trim()}</button>`).join("");
+ return `<div class=box><h2>Transport (realtime)</h2><div class=row><button data-rt=250>▶ Start</button><button data-rt=251>Continue</button><button data-rt=252>■ Stop</button><span class=note>MIDI Start/Continue/Stop. Song position and song select are also supported by the device.</span></div></div>
+ <div class=box><h2>Patch / project select (Program Change)</h2><div class=row>${chSel("pg",[["s1","Synth 1 patch 0-63"],["s2","Synth 2 patch 0-63"],["pr","Project 0-63 instant · 64-127 queued"]],pg)}<input type=number id=pgn min=0 max=127 value=0><button id=pgs>Send</button><span class=note>Drum patches are chosen with CCs in the Drums tab.</span></div></div>
+ <div class=box><h2>Play notes</h2><div class=row>Track ${chSel("kt",[["s1","Synth 1"],["s2","Synth 2"],["m1","MIDI 1"],["m2","MIDI 2"]],k)} Octave <input type=number id=oct min=0 max=8 value=${sel.oct}></div><div class="row kb">${keys}</div>
+ <div class="row pad">${[60,62,64,65].map((n,i)=>`<button data-note=${n} data-ch=dr>Drum ${i+1}<br><small>note ${n}</small></button>`).join("")}</div></div>`},
+synth(){return `<div class=row>${synSel()}<span class=note>All stock synth parameters (Novation guide v3). Mod matrix and macros have their own tabs.</span></div>`+Object.entries(SY).map(([t,x])=>grp(t,x,sel.syn)).join("")},
+matrix(){const s=sel.mslot,n=211+5*(s-1),f=o=>{const m=n+o;return{t:"n",a:m>>7,b:m&127}};
+ return `<div class=row>${chSel("ms",Array.from({length:20},(_,i)=>[i+1,"Slot "+(i+1)]),s)}${synSel()}<span class=note>Slot ${s} starts at NRPN ${n>>7}:${n&127} (source 1, source 2, unused, depth, destination). Novation’s NRPN table lists 12 slots; the patch format has 20 and the firmware wiki says slots follow the same 5-number pattern.${s===12?" <b>Note:</b> the PDF prints slot 12 depth/destination as 2:12 / 2:13, which breaks the pattern; this app uses the pattern (2:13 / 2:14).":""}</span></div>
+ <div class=box><div class=grid>${ctl("Source 1",f(0),12,sel.syn,{en:LI.S})}${ctl("Source 2",f(1),12,sel.syn,{en:LI.S})}${ctl("Depth",f(3),63,sel.syn,{min:-64,bias:64})}${ctl("Destination",f(4),17,sel.syn,{en:LI.M})}</div></div>`},
+macro(){const k=sel.mac;let h=`<div class=row>${chSel("mac",[1,2,3,4,5,6,7,8].map(i=>[i,"Macro "+i]),k)}${synSel()}<span class=note>Position = CC ${79+k}. Slot r: NRPN 3:(16·(k−1)+4r) destination, +1 start, +2 end, +3 depth (64 = 0).</span></div><div class=box><div class=grid>${ctl("Macro "+k+" position",{t:"cc",a:79+k},127,sel.syn)}</div></div>`;
+ for(let r=0;r<4;r++){const b=16*(k-1)+4*r;h+=`<div class=box>${head("Slot "+"ABCD"[r])}<div class=grid>`+ctl("Destination",{t:"n",a:3,b},69,sel.syn,{en:ALLD.map(([n],i)=>i+" · "+n)})+ctl("Start",{t:"n",a:3,b:b+1},127,sel.syn)+ctl("End",{t:"n",a:3,b:b+2},127,sel.syn,{v:127})+ctl("Depth",{t:"n",a:3,b:b+3},63,sel.syn,{min:-64,bias:64})+"</div></div>"}
+ return h},
+drums(){const d=sel.drum;let h=`<div class=row>${chSel("dr",[0,1,2,3].map(i=>[i,"Drum "+(i+1)]),d)}<span class=note>Stock CCs on the drum channel.${rc?" RC block: CC99 = "+(5+d)+", CC98 = LSB, CC6 = value.":""}</span></div><div class=box><h2>Stock</h2><div class=grid>`;
+ DN.forEach((s,i)=>{const[n,m,x]=s.split(";");h+=it(n,"c"+DC[d][i],+m,"dr",x||"")});h+="</div></div>";
+ if(rc){h+=`<div class=box><h2>HACKS-RC extras</h2><div class=grid>`;DRM.forEach(([l,n,m,nt])=>{h+=ctl(n+(nt?" <small>"+nt+"</small>":""),{t:"n",a:5+d,b:l},m,"dr",{rc:1})});h+="</div></div>"}
+ return h},
+mix(){return `<div class=note style="margin-bottom:8px">Project channel (16 by default). Master FX is in its own tab (RC).</div>`+Object.entries(PR).map(([t,x])=>grp(t,x,"pr")).join("")},
+engine(){const e=sel.eng,[nm,desc,ps,ov]=ENGS[e];let h=`<div class=row>${chSel("mid",[["m1","MIDI 1"],["m2","MIDI 2"]],sel.mid)}${chSel("eng",Object.entries(ENGS).map(([k,v])=>[k,v[0]]),e)}</div>
+ <div class=note style="margin-bottom:8px"><b>The engine itself cannot be switched over MIDI</b> (pad 27 on the device); these controls act on the engine that is active. ${desc}</div><div class=box><div class=grid>`;
+ ps.forEach(n=>{const[a,g,c,w]=P[n],lab=ov[n]||(ov.G&&g?g+" <small>("+a+")</small>":a);h+=ctl(lab+" <small>"+w+"</small>",A(c),127,sel.mid,{rc:1})});h+="</div></div>";
+ if(e==="fm")h+=`<details open><summary>FM-only controls (no MIDI, saved in patches)</summary><div class=note>K1-K4 ratio of operators 1-4 (Shift: attack / percussive decay) · K5-K8 operator levels (Shift: algorithm, feedback, noise, release). 16 algorithms:</div><ol class=note>${FMALG.map(a=>"<li>"+a+"</li>").join("")}</ol></details>`;
+ if(e==="fxs"||e==="line")h+=`<div class=note>${e==="fxs"?"Nothing to send for this engine.":""}</div>`;
+ h+=`<details><summary>Own-synth items without MIDI</summary><div class=note>Mod matrix of the own synth (8 sources), voice mode (8 modes), page-4 and non-sequenceable knob destinations, FM, own-synth patches: saved in patches / projects only, no CC/NRPN.</div></details>`;return h},
+fx(){let h=`<div class=note style="margin-bottom:8px">Project channel, <code>CC99 = 9</code>, <code>CC98 = 4 × effect + knob</code>, <code>CC6 = value</code>.</div>`;
+ FXN.forEach(([n,ks],e)=>{h+=`<div class=box>${head(n+(e===4?" (RC0.9: Vinyl)":""))}<div class=grid>`+ks.map((k,j)=>ctl(k,{t:"n",a:9,b:4*e+j},127,"pr",{rc:1})).join("")+"</div></div>"});return h},
+ref(){return `<div class=box><b>Notes and differences</b><ul>
+ <li>Stock numbers come from Novation’s Programmer’s Reference v3. The firmware wiki states the original parameters keep those numbers, so nothing stock is remapped; the difference is what else answers on them.</li>
+ <li><b>MIDI 1 / 2</b> answer the same numbers as the stock synth (CC 74, 71, 73…) and NRPN MSB 4 (plus 0:76) on their own channels. In <b>granular</b> mode CC 20, 21, 26, 27, 30, 31, 37, 39, 54 and NRPN 4:21-26, 4:33 change meaning (see the Granular engine view).</li>
+ <li>VA-drum, sample and FM reuse the oscillator numbers with changed roles (labelled in the Engines tab). FM-only knobs, own-synth matrix, voice mode, and FX-sequencer data have no MIDI.</li>
+ <li><b>Drums</b>: stock CCs unchanged; RC adds NRPN MSB 5-8, LSB 1-14. <b>Master FX</b>: NRPN MSB 9 on the project channel.</li>
+ <li>Mod matrix: the patch format and wiki have 20 slots; Novation’s NRPN table lists 12 (slot 12 breaks the pattern there).</li>
+ <li>Typo in the guide: Synth 2 sidechain depth is printed as NRPN 1:69; this app uses 2:69 to match the other sidechain NRPNs.</li>
+ <li>Not included: SysEx patch transfer and patch dump, project/pack management (done on the device or Components).</li></ul>
+ <div class=note>NRPN is sent as CC99 (MSB), CC98 (LSB), CC6 (value). Untested on hardware.</div></div>
+ <input type=search id=q placeholder="Filter reference (name, CC, NRPN)…" style="width:100%;margin-bottom:8px"><div class=sp><table id=rt></table></div>`}};
+const TABS=[["hw","Hardware"],["play","Play & patches"],["synth","Synth 1 / 2"],["matrix","Mod matrix"],["macro","Macros"],["drums","Drums"],["mix","Mixer & FX"],["engine","MIDI engines"],["fx","Master FX"],["ref","Reference"]];
+function refRows(){const r=[],ls=(sec,ch,o)=>Object.entries(o).forEach(([t,x])=>P2(x).forEach(([n,c])=>r.push([sec+" · "+t,n,ch,tag(A(c))])));
+ ls("Synth","1 / 2",SY);ls("Project","16",PR);
+ for(let s=1;s<=20;s++){const n=211+5*(s-1);["Source 1","Source 2","","Depth","Destination"].forEach((f,j)=>f&&r.push(["Mod matrix","Slot "+s+" "+f,"1 / 2","NRPN "+((n+j)>>7)+":"+((n+j)&127)]))}
+ for(let k=1;k<=8;k++){r.push(["Macro","Macro "+k+" position","1 / 2","CC "+(79+k)]);for(let s=0;s<4;s++)["dest","start","end","depth"].forEach((f,j)=>r.push(["Macro","Macro "+k+" slot "+"ABCD"[s]+" "+f,"1 / 2","NRPN 3:"+(16*(k-1)+4*s+j)]))}
+ DC.forEach((cs,d)=>DN.forEach((s,i)=>r.push(["Drum "+(d+1),s.split(";")[0],"10","CC "+cs[i]])));
+ DC.forEach((cs,d)=>DRM.forEach(([l,n])=>r.push(["Drum "+(d+1)+" (RC)",n,"10","NRPN "+(5+d)+":"+l])));
+ N.forEach(n=>{const[a,g,c]=P[n];r.push(["MIDI engine (RC)",a+(g?" / granular: "+g:""),"MIDI 1 / 2",tag(A(c))])});
+ FXN.forEach(([n,ks],e)=>ks.forEach((k,j)=>r.push(["Master FX (RC)",n+" · "+k,"16","NRPN 9:"+(4*e+j)])));
+ r.push(["Program change","Synth 1 / 2 patch 0-63","1 / 2","PGM"],["Program change","Project 0-63 instant, 64-127 queued","16","PGM"]);return r}
+
+// ---------- hardware panel (CIRCUIT-HACKS RC4 behaviour) ----------
+const H={view:"note",track:0,sh:0,rec:0,play:0,half:0,oct:4,root:0,scale:0,pg:0,exp:0,fixed:0,lock:0,chain:0,mute:{},msg:"",kv:{},follow:1,mfx:0,fxm:0,mixp:0,mp:0,eng:0,act:""};
+const TN=["Synth 1","Synth 2","MIDI 1","MIDI 2","Drum 1","Drum 2","Drum 3","Drum 4"],TK=["s1","s2","m1","m2","dr","dr","dr","dr"],DNT=[60,62,64,65];
+const SCL=[["Natural Minor",[0,2,3,5,7,8,10]],["Major",[0,2,4,5,7,9,11]],["Dorian",[0,2,3,5,7,9,10]],["Phrygian",[0,1,3,5,7,8,10]],["Mixolydian",[0,2,4,5,7,9,10]],["Melodic Minor",[0,2,3,5,7,9,11]],["Harmonic Minor",[0,2,3,5,7,8,11]],["Bebop Dorian",[0,2,3,4,5,7,9,10]],["Blues",[0,3,5,6,7,10]],["Minor Pentatonic",[0,3,5,7,10]],["Hungarian Minor",[0,2,3,6,7,8,11]],["Ukrainian Dorian",[0,2,3,6,7,9,10]],["Marva",[0,1,4,6,7,9,11]],["Todi",[0,1,3,6,7,8,11]],["Whole Tone",[0,2,4,6,8,10]],["Chromatic",[0,1,2,3,4,5,6,7,8,9,10,11]]];
+const NN="C C# D D# E F F# G G# A A# B".split(" "),SN8=["S1","S2","Aud 1","Aud 2","D1","D2","D3","D4"];
+const ENGL=["off (macros)","line","oscillator","VA-drum","granular","sample","FX sequencer","4-op FM"],MPN=["VCA-VCF","OSC 1","OSC 2","Sequenceable","Modulation","Mod matrix","FM"];
+// MIDI-engine knob pages: [normal code, shift code] per knob, codes = numbers of the MIDI engine table (P)
+const MPC=[[[5,7],[8,6],[15,12],[3,4],[1,16],[2,10],[11,0],[9,13]],[[17,18],[20,31],[22,32],[23,0],[21,0],[24,0],[19,0],[26,25]],[[27,0],[30,0],[31,0],[33,0],[28,0],[32,0],[29,0],[34,0]],[[17,0],[8,0],[15,0],[3,0],[1,0],[2,0],[11,0],[9,0]]];
+const GP=[[17,28],[19,33],[21,34],[18,29],[20,30],[23,26],[24,27],[22,25]]; // granular page 2 (guide 3.3): pitch/fine, position/spread, scan/rev-pitch, size/stereo, density/window, zone/note mode, LFO>pos/LFO>size, env>pos/source
+const D8=["—","—","—","—","—","—","—","—"];
+const MPL=[0,0,0,0,[D8,[]],[["Velocity","Note","Random / note","LFO 2","Envelope 2","Drum hit","Pattern pos.","Stepped random"],["","","","LFO shape × rate","Env attack × decay","Drum × decay","","Every N steps"]],[["Ratio 1","Ratio 2","Ratio 3","Ratio 4","Level 1","Level 2","Level 3","Level 4"],["Op 1 att. / perc.","Op 2 att. / perc.","Op 3 att. / perc.","Op 4 att. / perc.","—","Feedback","Noise","Release"]]];
+const MFXK=[["Division","Depth","Width","Smoothing"],["Speed","Depth","Resonance","Centre"],["Sample rate","Bits","Delay throw","Envelope"],["Speed","Depth","Feedback","Mix"],["Speed","Repeat","Delay","Chaos / overload"],["Pitch","Mode","Start","End"]],MFXS=[0,1,1,2,3,4,5],MFXP=["Gater","AF LP","AF HP","Digitise","Phaser","Glitch","Sample"];
+const MXT=["Synth 1","Synth 2","Audio 1","Audio 2","Drum 1","Drum 2","Drum 3","Drum 4"];
+const VN={note:"Note",exp:"Expanded Note",src:"Synth source",vel:"Velocity",gate:"Gate",micro:"Micro step",prob:"Probability (mode 1)",prob2:"Probability (mode 2)",ps:"Pattern settings",scales:"Scales",cscale:"Custom scale",patterns:"Patterns",mixer:"Mixer",mfx:"Master FX",fx:"FX",side:"Side chain",preset:"Preset",chrom:"Drum chromatic",tempo:"Tempo",swing:"Swing",proj:"Projects",packs:"Packs",setup:"Setup"};
+const ON={note:["note","exp"],vel:["vel"],gate:["gate","micro"],ps:["ps","prob","prob2"],scales:["scales","cscale"],patterns:["patterns"],mixer:["mixer","mfx"],fx:["fx","side"],preset:["preset","chrom"],tempo:["tempo"],swing:["swing"],tmp:["tempo","swing"],proj:["proj","packs"],save:["setup"]};
+const kk=i=>[H.view,H.track,i,H.sh,H.mp,H.mfx,H.fxm,H.mixp,H.eng].join(":"),stepV=["note","exp","vel","gate","micro","prob","prob2"],kAng=v=>-135+270*v/127;
+function knob(id,l,v,off,vt){return `<div class="kn${off?" off":""}" data-k="${id}"><svg viewBox="0 0 40 40"><circle cx=20 cy=20 r=17></circle><line x1=20 y1=20 x2=20 y2=6 transform="rotate(${kAng(v)} 20 20)"></line></svg><span class=kl>${l}</span><small class=kv>${off?"":(vt!=null?vt:v)}</small></div>`}
+function lab(id){const v=H.view,t=H.track,dr=t>3,mid=t===2||t===3;
+ if(id[0]==="t"&&id.length===2){const n=+id[1];return[TN[n],n<4?((n===t&&v==="note"&&!H.sh)?"again: ":"⇧ ")+(n<2?"Source":"Preset"):""]}
+ const M={rec:["Record",""],play:[H.play?"Stop":"Play","Quantize"],shift:["Shift",""],note:["Note"+(v==="note"?" (again: Expanded)":""),"Expanded"],vel:["Velocity","Fixed vel."+(H.fixed?" ✓":"")],gate:["Gate"+(v==="gate"?" (again: Micro)":""),"Micro step"],ps:["Pattern settings"+(v==="ps"?" (again: Prob.)":""),"Probability"],stp:[H.half?"Steps 17–32":"Steps 1–16",""],scales:["Scales"+(v==="scales"?" (again: Custom)":""),"Custom scale"],patterns:["Patterns","View lock"+(H.lock?" ✓":"")],mixer:["Mixer"+(v==="mixer"?" (again: Master FX)":""),""],fx:["FX"+(v==="fx"?" (again: Side chain)":""),"Side chain"],preset:[dr?"Sample":mid?"Preset · engine":"Patch",dr?"Chromatic":""],tempo:["Tempo",""],swing:["Swing",""],tmp:[v==="tempo"?"Tempo (again: Swing)":v==="swing"?"Swing (again: Tempo)":"Tempo / Swing",""],clear:["Clear","Metronome"],dup:["Duplicate","Mutate"],save:["Save","Setup"],proj:["Projects","Packs"],down:["—",""],up:["—",""]};
+ const O={note:{down:["Octave − ("+H.oct+")"],up:["Octave +"],clear:["Clear step"],dup:["Copy step"]},exp:{down:["Octave −"],up:["Octave +"]},
+ ps:{clear:["Clear+pad 25: clear dyn."]},patterns:{down:["Page 1","Chain off"],up:["Page 2","Chain on"],clear:["Clear pattern / rule"],dup:["Copy pattern","Pattern mutate"]},
+ mixer:{down:["Pan page"],up:["Level page"],clear:["Clear automation"],dup:["Duplicate","Pattern mutate"]},
+ fx:{down:["Reverb sends","Filter res −16"],up:["Delay sends","Filter res +16"],clear:["Clear automation"],dup:["Reset FX"]},
+ preset:{down:["Next page"],up:["Previous page"],clear:["Clear+pad ×2: save"],dup:["Dup+A+B: copy/swap"]},proj:{dup:["Dup+A, Dup+B: copy project"]},packs:{clear:["Clear, pack, Clear: delete"]},setup:{rec:["Rec internal MIDI routes"]}}[v]||{};
+ const m=O[id]||M[id],sub=m[1]!==undefined?m[1]:(M[id]?M[id][1]:"");
+ return H.sh&&sub?[sub.replace(" ✓",""),""]:[m[0],sub?"⇧ "+sub:""]}
+function press(id){const s=H.sh,v=H.view,t=H.track;H.msg="";if(id==="shift"){H.sh=s?0:1;return}H.sh=0;if(id!=="clear"&&id!=="dup")H.mod=null;if(!["stp","down","up","clear","dup","play","rec","preset"].includes(id)){H.engRow=0;H.vmRow=0}
+ if(id[0]==="t"&&id.length===2){const n=+id[1];if(s&&n<4){H.track=n;H.view=n<2?"src":"preset";H.exp=0;H.sel=null}else if(n===t&&v==="note"&&n<4)H.view=n<2?"src":"preset";else if(n===t&&v==="src")H.view="note";else{H.track=n;H.view="note";H.exp=0;H.sel=null}return}
+ switch(id){
+ case"play":H.play=!H.play;if(H.play)startSeq();else stopSeq();H.msg="· MIDI "+(H.play?"Start + clock":"Stop")+" sent";break;
+ case"clear":H.mod=H.mod==="clear"?null:"clear";break;
+ case"dup":H.mod=H.mod==="dup"?null:"dup";break;
+ case"rec":H.rec=!H.rec;break;
+ case"note":H.view=(s||v==="note")?"exp":"note";break;
+ case"vel":if(s)H.fixed=!H.fixed;else H.view="vel";break;
+ case"gate":H.view=(s||v==="gate")?"micro":"gate";break;
+ case"ps":H.view=(s||v==="ps")?"prob":"ps";break;
+ case"stp":H.half^=1;break;
+ case"scales":H.view=(s||v==="scales")?"cscale":"scales";break;
+ case"patterns":if(s)H.lock=!H.lock;else H.view="patterns";break;
+ case"mixer":H.view=v==="mixer"?"mfx":"mixer";break;
+ case"fx":H.view=(s||v==="fx")?"side":"fx";break;
+ case"preset":H.view=(t>3&&(s||v==="preset"))?"chrom":"preset";break;
+ case"save":if(s)H.view="setup";else saveProj();break;
+ case"proj":H.view=s?"packs":"proj";break;
+ case"tempo":case"swing":H.view=id;break;case"tmp":H.view=v==="tempo"?"swing":"tempo";break;
+ case"down":case"up":{const u=id==="up";
+  if(v==="note"||v==="exp")H.oct=Math.max(0,Math.min(8,H.oct+(u?1:-1)));
+  else if(v==="fx"){if(!s)H.fxm=u?0:1}
+  else if(v==="mixer")H.mixp=u?0:1;
+  else if(v==="patterns"){if(s)H.chain=u?1:0;else H.pg=u?1:0}
+  else if(v==="preset")H.pg=Math.max(0,Math.min(t<2?3:t>3?1:7,H.pg+(u?-1:1)));
+  break}}}
+const PAL={off:"#2b2d31",white:"#ffffff",yellow:"#ffff19",green:"#00ff00",teal:"#00ffb5",blue:"#1a47ff",violet:"#9865ff",magenta:"#c63ac6",orange:"#ff4e13",amber:"#ffaf2f",red:"#ff0000",pink:"#ff4c7b",peach:"#ff8682",cream:"#fff1c4",grey:"#9aa0a6",sky:"#44ddff"};
+const mixc=(h,o)=>{const a=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),b=[0x2b,0x2d,0x31];return"#"+a.map((v,i)=>Math.round(b[i]+(v-b[i])*o).toString(16).padStart(2,"0")).join("")};
+const px=(l,col,op,x={})=>({l,c:"",col,op,...x});
+const ENGC=[PAL.white,PAL.amber,PAL.green,PAL.orange,PAL.magenta,PAL.teal,PAL.blue,PAL.violet],ENGN=["Off","Line","Osc","VA-drum","Granular","Sample","FX seq","FM"];
+const VMN=["Retrigger","Legato","Glide","Uni retrig","Uni legato","Uni glide","Uni always-glide","Poly"],VMC=[PAL.green,PAL.yellow,PAL.teal,PAL.green,PAL.yellow,PAL.teal,PAL.violet,PAL.magenta];
+const MUT=["off","oct 6%","scale 6%","oct 6 + scale 6","scale 12%","oct 12%","scale 25%","oct 25 + scale 50"],MFXC=[PAL.orange,PAL.green,PAL.blue,PAL.pink,PAL.magenta,PAL.peach];
+function padInfo(i){const v=H.view,r=i>>3,c=i&7,t=H.track,dr=t>3,mid=t===2||t===3,tc=TC[t],p=curPat(t),n0=i+16*H.half,no={l:"—",c:"no"},grey=(l)=>px(l,PAL.grey,.35);
+ const key=(k,cc)=>{const iv=SCL[H.scale][1],len=iv.length,d=k*len+cc,n=12*(H.oct+1)+H.root+iv[d%len]+12*Math.floor(d/len);return{l:NN[n%12]+(Math.floor(n/12)-1),n,col:tc,op:d%len===0?.95:.35,c:""}};
+ const stp=(red)=>{const s=p.steps[n0],sel=H.sel===n0;return{l:String(n0+1),col:(red&&sel)?PAL.red:(H.sh&&v==="vel")?PAL.yellow:s?tc:PAL.off,op:(red&&sel)||s||(H.sh&&v==="vel")?.95:1,c:sel&&!red?"sel":"",step:n0}};
+ switch(v){
+ case"note":if(dr){if(i<16)return stp();if(i>=24&&i<28)return px("Drum "+(28-i),TC[4+27-i],.95,{n:DNT[27-i],ch:"dr"});return no}return i<16?stp():key(3-r,c);
+ case"exp":if(dr){const dd=[3,2,1,0,0,1,2,3][c];return px("Drum "+(dd+1),["#2ee2e2",PAL.violet,PAL.yellow,PAL.orange,PAL.orange,PAL.yellow,PAL.violet,"#2ee2e2"][c],.95,{n:DNT[dd],ch:"dr"})}
+  if(mid&&H.eng===5){if(i<16){const s=p.steps[n0];return{l:String(n0+1),col:PAL.teal,op:s?.95:.35,c:H.sel===n0?"sel":"",step:n0}}const k=i-16;return px("Sample "+(k+1),(H.smp[t]??0)===k?PAL.teal:PAL.grey,(H.smp[t]??0)===k?.95:.35,{n:60,smp:k})}
+  return key(3-r,c);
+ case"vel":case"gate":case"prob":case"prob2":case"micro":{if(i<16)return stp(v==="prob"||v==="prob2");const s=p.steps[H.sel],k=i-16;
+  if(v==="vel")return px("V"+(k+1),tc,s&&k<=Math.round((s.v-8)*15/119)?.95:.35,{val:k,vw:"vel"});
+  if(v==="gate")return px("G"+(k+1),tc,s&&(k+1)*.125<=s.g+1e-6?.95:.35,{val:k,vw:"gate"});
+  if(v==="micro")return k<6?px("Micro "+(k+1),tc,.35):k===7?px("Tie",tc,.35):k>=8&&k<14?px("Note "+(k-7),tc,.35):k===14?px("Fixed length",PAL.blue,.35):k===15?px("Gate by holding",PAL.green,.35):no;
+  if(v==="prob")return k<8?px(PR8[k]+"%",k<4?PAL.blue:PAL.green,s&&s.p>=PR8[k]?.95:.35,{val:k,vw:"prob"}):px("Every "+(k-7),PAL.yellow,k===8?.95:.35);
+  return k<8?px("Dyn "+(k+1),k<4?PAL.blue:PAL.green,.35):px(MUT[k-8],PAL.peach,k===8?.95:.35)}
+ case"ps":if(i<16)return{l:"Range "+(i+1+16*H.half),c:"st"};if(i<24)return grey("Sync");if(i===24)return px("Mode 2 · Arp ⇧",PAL.peach,.95,{a:()=>H.view="prob2"});if(i===25)return px("Nudge",PAL.blue,.95);return grey(["","","Fractal","Deconstr.","Dir 1","Dir 2","Dir 3","Dir 4"][i-24]);
+ case"scales":{if(i<16){const K=[-1,1,3,-1,6,8,10,-1,0,2,4,5,7,9,11,-1][i];if(K<0)return px("","#bfbfbf",1,{flat:1});const inS=SCL[H.scale][1].includes((K-H.root+12)%12);return px(NN[K],K===H.root?"#8a87f8":inS?"#2ee2e2":"#a8dbe3",1,{flat:1,a:()=>H.root=K})}const k=i-16;return px(SCL[k][0],k===H.scale?"#feabad":"#ffd0d0",1,{flat:1,a:()=>H.scale=k})}
+ case"cscale":return r===3?(c===0?px("C",PAL.white,.95):grey(["C","D","E","F","G","A","B","C′"][c])):r===2?([1,2,4,5,6].includes(c)?grey(["","C♯","D♯","","F♯","G♯","A♯"][c]):no):grey("Oct 2");
+ case"patterns":{const pat=r+4*H.pg,q=Q.d[c],cur=Q.pat[c]===pat;return px("P"+(pat+1),[TC[0],TC[1],TC[2],TC[3],PAL.orange,PAL.yellow,PAL.violet,"#2ee2e2"][c],cur?.95:.35,{a:()=>{if(H.mod==="clear")q[pat]={steps:Array(32).fill(null)};else if(H.mod==="dup")q[pat]={steps:JSON.parse(JSON.stringify(q[Q.pat[c]].steps))};else Q.pat[c]=pat;H.mod=null}})}
+ case"mixer":if(r===0)return px((H.sh?"Mute on bar ":"Mute ")+(c+1),TC[c],H.mute[c]?.35:.95,{a:()=>H.mute[c]=!H.mute[c]});if(r===1)return H.sh?px("Repeat "+(c+1),c===H.rep?PAL.green:PAL.yellow,.95,{a:()=>H.rep=c}):no;return{l:"Scene "+(i-15),c:"no"};
+ case"mfx":if(H.mfx===6){if(i===6)return px("Play",PAL.yellow,.95);if(i===26)return px("Slot",PAL.yellow,.35);if(i===31)return px("Record",PAL.red,.95);return no}
+  if(i<6)return px(MFXP[i],MFXC[i],.95,{c:H.mfx===i?"sel":"",a:()=>H.mfx=i});if(i===6)return px("Sample",PAL.yellow,.95,{c:"",a:()=>H.mfx=6});if(i===7)return px("All off",PAL.white,.95);if(i<24)return grey("Step "+(i-7));if(i===24)return px("FX off",PAL.white,.35);if(i<30)return px("Slot "+(i-24),PAL.cream,.35);return i===30?px("Gesture",PAL.teal,.95):px("Record",PAL.red,.95);
+ case"fx":if(i<16)return px("Delay "+(i+1),PAL.peach,.35);if(i<24)return px("Reverb "+(i-15),PAL.cream,.35);if(i===24)return H.sh?px("Filter on/off",PAL.yellow,.95):{l:"Filter ⇧",c:"no"};if(i<30)return{l:"Slot "+(i-24),c:"no"};return i===30?px("Gesture",PAL.teal,.95):px("Record",PAL.red,.95);
+ case"side":return i<8?px(["S1","S2","M1","M2","D1","D2","D3","D4"][i],TC[i],H.scs===i?.95:.35,{a:()=>H.scs=i}):no;
+ case"src":{const sc=H.src[t]??0;return i>=24&&i<29?px(["Noise","In 1","In 2","In 1 inv.","In 2 inv."][i-24],tc,sc===i-24?.95:.35,{a:()=>H.src[t]=i-24}):i===29?px("Step drum",PAL.violet,.35):i===31?{l:"Macro editor",c:"no"}:no}
+ case"chrom":return i>=24?px("Hit",tc,.95,{n:DNT[t-4],ch:"dr"}):no;
+ case"preset":
+  if(dr){const k=i+32*H.pg;return px("Sample "+(k+1),H.smp[t]===k?PAL.white:tc,H.smp[t]===k?.95:.35,{tx:{t:"cc",a:DC[t-4][0],k:"dr",bias:0},v:k})}
+  if(!mid){const k=i+32*H.pg,on=(H.pat[t]??0)===k;return px("Patch "+(k+1),on?PAL.white:tc,on?.95:.35,k<64?{pc:k}:{a:()=>H.pat[t]=k})}
+  if(i<5)return H.eng?px(MPN[i],[PAL.amber,PAL.green,PAL.teal,PAL.yellow,PAL.magenta][i],H.mp===i?.95:.35,{a:()=>H.mp=i}):no;
+  if(i===5)return H.eng?px("Mod matrix",PAL.sky,H.mp===5?.95:.35,{a:()=>H.mp=5}):no;
+  if(i===6)return H.eng===7?px("FM page",PAL.violet,H.mp===6?.95:.35,{a:()=>H.mp=6}):no;
+  if(H.engRow&&i>=16&&i<24)return px(ENGN[i-16],ENGC[i-16],H.eng===i-16?.95:.35,{a:()=>H.eng=i-16});
+  if(H.vmRow&&H.eng&&i>=16&&i<24)return px(VMN[i-16],VMC[i-16],H.vm===i-16?.95:.35,{a:()=>H.vm=i-16});
+  if(i<8)return no;
+  if(i<24){const k=i-8+16*H.pg;return px("Patch "+(k+1),PAL.peach,H.mpat===k?.95:.35,{a:()=>H.mpat=k})}
+  return[H.eng?px("CC editor",PAL.magenta,.35):no,H.eng?px("Patch flip",PAL.magenta,.35):no,px("Engine: "+ENGN[H.eng],H.eng?ENGC[H.eng]:PAL.white,H.eng?.95:.35,{a:()=>{H.engRow=H.engRow?0:1;H.vmRow=0}}),(H.eng===2||H.eng===3)?px("2 osc",PAL.green,.35):no,H.eng?(H.sh?px("Voice mode ↻",VMC[H.vm],.95,{a:()=>H.vm=(H.vm+1)%8}):px("Order",PAL.amber,.35)):no,H.eng?px("Step drum",PAL.violet,.35):no,H.eng===3?px("Velocity",PAL.teal,.35):no,H.eng?px("Voice mode",PAL.off,1,{a:()=>{H.vmRow=H.vmRow?0:1;H.engRow=0}}):no][i-24];
+ case"setup":return i===15?px("Ch 16",PAL.white,.35):i<15?{l:"Ch "+(i+1),c:"no"}:i===21?px("Rev → strip 3",PAL.cream,.95):i===22?px("Dly → strip 4",PAL.peach,.35):i===28?{l:"PGM Rx",c:"no"}:i===29?{l:"PGM Tx",c:"no"}:no;
+ case"proj":return px("Project "+(i+1),i===H.slot?PAL.white:hasProj(i)?PAL.blue:PAL.off,i===H.slot||hasProj(i)?.95:1,{a:()=>{if(!loadProj(i))H.slot=i}});
+ default:return no}}
+function kmap(){const v=H.view,t=H.track,k=TK[t],sh=H.sh,dr=t>3,mid=t===2||t===3,N8=[0,1,2,3,4,5,6,7];
+ const cc=(l,a,k,m)=>({l,x:{t:"cc",a,k,m}}),nr=(l,a,b,k,m)=>({l,x:{t:"n",a,b,k,m}}),no=l=>({l,x:null}),dd=N8.map(()=>no("—"));
+ const mac=()=>N8.map(i=>cc("Macro "+(i+1),80+i,k));
+ const drum=()=>{const d=t-4,c=DC[d],a=5+d;return sh?[nr("Pitch env",a,1,"dr"),nr("Ring amount",a,8,"dr"),nr("Sample start",a,10,"dr",120),nr("Env shape",a,7,"dr"),nr("Filter mode",a,9,"dr",4),no("—"),nr("LFO speed",a,4,"dr"),nr("Dist. type",a,12,"dr",3)]:[cc("Pitch",c[2],"dr"),nr("Ring freq",a,2,"dr"),cc("Decay",c[3],"dr"),nr("Env → filter",a,5,"dr"),cc("Filter / EQ",c[5],"dr"),nr("Resonance",a,6,"dr"),nr("LFO amount",a,3,"dr"),cc("Distortion",c[4],"dr")]};
+ const engk=()=>{const mp=H.mp;if(H.eng===4&&mp===1)return GP.map(([a,b])=>{const[nm,g,code]=P[sh?b:a];return{l:g||nm,x:{...A(code),k}}});if(mp<4)return MPC[mp].map(([a,b])=>{const c=sh?b:a;if(!c)return no("—");const[nm,g,code]=P[c];return{l:(H.eng===4&&g)?g:nm,x:{...A(code),k}}});const[n1,n2]=MPL[mp];return N8.map(i=>no(sh&&n2[i]?n2[i]:n1[i]))};
+ switch(v){
+ case"mixer":return N8.map(i=>cc(MXT[i]+(H.mixp?" pan":" level")+(sh&&!H.mixp?" ⇧100/0":""),i<4?[[12,14,13,15],[117,118,35,36]][H.mixp][i]:DC[i-4][H.mixp?6:1],i<4?"pr":"dr"));
+ case"fx":{const D=[111,112,33,34,113,114,115,116],R=[88,89,31,32,90,106,109,110];
+  if(sh)return H.fxm?[nr("Reverb type",1,18,"pr",5),nr("Decay",1,19,"pr"),nr("Damping",1,20,"pr"),no("—"),no("—"),no("—"),no("—"),no("—")]:[nr("Delay time",1,6,"pr"),nr("Sync",1,7,"pr",35),nr("Feedback",1,8,"pr"),nr("Width",1,9,"pr"),nr("L–R ratio",1,10,"pr",12),nr("Slew",1,11,"pr"),no("—"),no("—")];
+  return N8.map(i=>cc((H.fxm?"Reverb ":"Delay ")+SN8[i],(H.fxm?R:D)[i],"pr"))}
+ case"mfx":{const s=MFXS[H.mfx],ks=MFXK[s];return N8.map(i=>i<4?(s<5?nr(ks[i],9,4*s+i,"pr"):no(ks[i])):no("—"))}
+ case"side":{const b=t===1?66:56,q=["Attack","Hold","Decay","Depth"];return N8.map(i=>i<4?nr(q[i],2,b+i,"pr"):i>5?no(i===6?"Comp attack":"Comp release"):no("—"))}
+ case"tempo":return N8.map(i=>i===0?{l:"Tempo (BPM)",x:{loc:v=>{Q.bpm=Math.round(40+v*220/127);const e=$("#bpm");if(e)e.value=Q.bpm;return Q.bpm+" bpm"},init:()=>Math.round((Q.bpm-40)*127/220),txt:()=>Q.bpm+" bpm"}}:no(i===4?"Click level":"—"));
+ case"swing":return N8.map(i=>i===1?{l:"Swing",x:{loc:v=>{Q.swing=Math.round(50+v*25/127);const e=$("#swg");if(e)e.value=Q.swing;return Q.swing+"%"},init:()=>Math.round((Q.swing-50)*127/25),txt:()=>Q.swing+"%"}}:no(i===4?"Click level":"—"));
+ case"setup":return N8.map(i=>no(["—","—","—","GM drums on/off","GM note D1","GM note D2","GM note D3","GM note D4"][i]));
+ case"scales":case"cscale":case"patterns":case"proj":case"packs":return dd;
+ case"chrom":{if(!dr)return dd;const a=drum();a[0]=no(sh?"Cents":"Pitch offset");return a}
+ default:{if(mid&&H.eng&&H.vmRow&&v==="preset"){const a=engk();a[0]=no("Glide amount");a[1]=no("Unison spread");return a}return dr?drum():(mid&&H.eng)?engk():mac()}}}
+function hint(){const v=H.view,t=H.track,dr=t>3,mid=t===2||t===3,e=H.eng;const h={
+ note:"Tap a step to toggle it; hold a step and press a key to set its note. Pads 17-32 keys (Octave ▼▲); with Record + Play keys are written in. Clear / Duplicate are sticky: press, then the step or pattern. Shift + key = latch. Hold two track buttons = split keyboard."+(t<2?" Press the track again (or Shift + track) for the Source view.":mid?" Press the track again (or Shift + track) for its Preset view.":"")+(mid?" Knobs: "+(e?"engine page "+MPN[H.mp]:"MIDI macros")+".":"")+(dr?" Drum knobs shape each drum (Shift = second layer); Clear + the drum button puts them all back to default; Drum 1 + 2 (or 3 + 4) held together = stereo pair (RC4).":""),
+ exp:"All 32 pads play. Shift + pad 8 = chord screen (type, inversion, modifiers). MIDI sample mode: rows 3-4 pick samples, rows 1-2 are steps.",
+ vel:"Tap (or hold) a step, then a value pad in rows 3-4 sets its velocity.",gate:"Tap (or hold) a step, then a value pad sets its gate length. Gate again = Micro step.",micro:"Gate twice. Micro steps and Tie as stock; pad 32 = gate by holding (how long you hold is the note length), pad 31 = fixed length (opens the length selector).",
+ prob:"Mode 1: row 3 = probability, row 4 = frequency (sounds every n-th pass). Pad 25 of Pattern settings = mode 2.",prob2:"Mode 2: row 3 = random dynamics, row 4 = random-mutate (octave / scale). Clear + pad 25 clears them.",
+ ps:"Pad 25 mode 2 · Shift+25 arpeggiator on/off · 26 Nudge (Shift = forward) · 27 fractal · 28 deconstructed · 29-32 direction · Shift + 17-24 arp resolution.",
+ scales:"Top two rows: key (purple = chosen, cyan = in the scale, light blue = outside it). Bottom two rows: scale (the chosen one darker). Scales again or Shift + Scales = custom scale editor.",cscale:"Custom scale: up to 7 notes + a period. Shift + pad 8 = Jankó layout, Shift + pad 24 = previous layout.",
+ patterns:"Each column is a track and each row a pattern (Octave ▼ / ▲ = patterns 1-4 / 5-8). Tap a pad to play that pattern; Clear + pad empties it, Duplicate + pad copies the track’s current pattern there. Shift + Octave ▲/▼ = chain mode on/off. Clear + pattern removes a rule. Shift + Duplicate = pattern mutate.",
+ mixer:"Octave ▲ levels, ▼ pan. Shift + knob: level 100 (right) or 0 (left) on the levels page, cue mode on the pan page. Shift + pads 1-8 drop a track in or out on the bar; Shift + pads 9-16 repeat a scene n times. Mixer again = Master FX.",
+ mfx:"Reach it with Mixer, then Mixer again; any other view button leaves. Pads 1-6 effects (Shift = latch), 7 sample, 8 all off, 9-24 song pointer, 25 FX off, 26-30 assignable slots, 31 mechanical gesture, 32 capture (up to 3.5 s). K1-K4 = parameters of the selected effect.",
+ fx:"Octave ▲ delay sends, ▼ reverb sends. Shift + knob = effect parameters. Duplicate = reset. Shift + Octave = filter resonance ±16. Shift + pad 25 = master filter off / on.",
+ side:"Shift + FX (FX twice also gets there). Row 1 pads 1-4 pick Synth 1, Synth 2, MIDI 1 or MIDI 2 as the trigger (their notes trigger it), pads 5-8 the drums. K1-K4 = attack, hold, decay, depth; K7 / K8 = master compressor attack / release. Drum pages: Octave ▼.",
+ src:"Source view: the synth processes audio input 1 / 2 (normal or inverted) instead of its noise (pads 25-29); pad 30 = the synth step-drummer; pad 32 = macro destinations editor. Press the Synth button again, or Shift + Synth 1 / 2 from any view; any button closes it.",chrom:"Pads play the sample in the scale; K1 pitch offset, Shift + K1 cents.",
+ setup:"As on the original, plus: shared channels (a MIDI track plays a synth or the drums of the unit itself), reverb / delay returns through mixer strips 3 / 4 (pads 22 / 23), Program Change channels (pads 29 / 30), Record = also record the internal routings, Note = external keyboard → arpeggiator, K4 = General MIDI drums, K5-K8 = their notes.",
+ tempo:"Tempo on Macro 1 (this panel: drives the app clock), click level on Macro 5. Shift + Clear = metronome / count-in.",swing:"Swing on Macro 2.",proj:"Load and save as always. Copy a project: Duplicate + pad A, then Duplicate + pad B (also into another pack). Shift + Projects = Packs.",packs:"Load packs as always; Clear, the pack, Clear deletes one. The internal memory is protected: the mod never writes to it."};
+ return v==="preset"?(dr?"Drum samples (64, 2 pages). Clear + pad twice = replace with the capture; Duplicate + A + B swaps / copies (also between packs); Shift + pad = pick without sound; holding several samples makes the drum jump from one to the next (with the drum’s arpeggiator on). Preset again, or Shift + Preset = chromatic view.":mid?"Pads 1-5 knob page, 6 mod matrix, 9-24 own patches, 25 CC editor, 26 patch flip, 27 engine, 28 2 osc, 29 order, 30 step-drummer, 31 velocity, 32 voice mode. Pad 27 opens the engine row (pads 17-23, FM on 24) and keeps it open until pad 27 or another view button; pad 32 opens the eight voice modes the same way (K1 glide amount, K2 unison spread); Shift + pad 29 steps through the modes, showing the mode’s colour. Press MIDI 1 / 2 again, or Shift + MIDI 1 / 2, to get here.":"Synth patches (128, 4 pages; patches in the track colour, the chosen one white). Clear + pad twice = save the patch into the pack; Duplicate + A + B swaps / copies (also between packs).")+(H.vmRow&&mid&&H.eng?" Voice modes: retrigger, legato, glide, then the unison versions, uni always-glide and poly.":""):(h[v]||"")}
+// ---------- sequencer engine (runs in the app, sends notes and MIDI clock) ----------
+const TC=["#c63ac6","#3db24f","#1a47ff","#44ddff","#ff4e13","#ffff19","#9865ff","#00ffb5"]; // MIDI 1 / 2 (idx 2, 3) provisional: the guide does not state them
+const Q={bpm:120,swing:50,clk:1,seq:1,pat:Array(8).fill(0),d:Array.from({length:8},()=>Array.from({length:8},()=>({steps:Array(32).fill(null)})))};
+Object.assign(H,{last:{},sel:null,mod:null,slot:0,ph:-1,held:null,heldId:null,used:0,engRow:0,pat:{},smp:{},mpat:-1,rep:0,scs:4,src:{},vm:7,vmRow:0});
+let tickN=0,nextT=0,running=0,sounding=[];
+const curPat=t=>Q.d[t][Q.pat[t]],defNote=t=>t>3?DNT[t-4]:H.last[t]||60;
+const plen=p=>{for(let i=31;i>=16;i--)if(p.steps[i])return 32;return 16};
+function raw2(b,t){if(out)try{out.send(b,t)}catch(e){}}
+function tickRun(t){const sd=60000/Q.bpm/4;if(Q.clk)raw2([0xF8],t);
+ if(tickN%6===0){const n=tickN/6;
+  if(Q.seq)for(let tr=0;tr<8;tr++){if(H.mute[tr])continue;const p=curPat(tr),s=p.steps[n%plen(p)];if(!s)continue;if(s.p<100&&Math.random()*100>=s.p)continue;
+   const ch=S[TK[tr]]-1,on=t+((n%2)?sd*(Q.swing-50)/50:0),off=on+sd*s.g;
+   (tr>3?[DNT[tr-4]]:s.n).forEach(k=>{raw2([0x90|ch,k,s.v],on);raw2([0x80|ch,k,0],off);sounding.push([ch,k,off])})}
+  setTimeout(()=>phShow(n),Math.max(0,t-performance.now()))}
+ if(sounding.length>64)sounding=sounding.filter(x=>x[2]>t);tickN++}
+function phShow(n){if(!running||tab!=="hw")return;H.ph=n;document.querySelectorAll(".hp.ph").forEach(e=>e.classList.remove("ph"));
+ const i=(n%plen(curPat(H.track)))-16*H.half;if(i>=0&&i<16){const e=document.querySelector(`[data-p="${i}"]`);if(e)e.classList.add("ph")}}
+function sched(){if(!running)return;const now=performance.now();while(nextT<now+120){tickRun(nextT);nextT+=60000/Q.bpm/24}setTimeout(sched,25)}
+function startSeq(){running=1;tickN=0;nextT=performance.now()+60;raw2([0xFA],nextT);sched()}
+function stopSeq(){running=0;raw2([0xFC]);sounding.forEach(([c,k])=>raw2([0x80|c,k,0]));sounding=[];document.querySelectorAll(".hp.ph").forEach(e=>e.classList.remove("ph"))}
+function toggleStep(t,i){const p=curPat(t);p.steps[i]=p.steps[i]?null:{n:[defNote(t)],v:100,g:.5,p:100}}
+function setStepNote(t,i,n){const p=curPat(t);let st=p.steps[i];if(!st){st={n:[],v:100,g:.5,p:100};p.steps[i]=st}if(!H.used){st.n=[];H.used=1}if(!st.n.includes(n))st.n.push(n)}
+function setProp(vw,k,i){const s=curPat(H.track).steps[i];if(!s)return;if(vw==="vel")s.v=Math.round(8+k*119/15);else if(vw==="gate")s.g=(k+1)*.125;else if(vw==="prob")s.p=PR8[k]}
+const PR8=[12,25,37,50,62,75,87,100];
+function recNote(t,n,vel){const p=curPat(t),s=Math.round((tickN-1)/6)%plen(p);let st=p.steps[s];if(!st||!st.r)st=p.steps[s]={n:[],v:vel,g:.5,p:100,r:1};if(!st.n.includes(n))st.n.push(n)}
+function saveProj(){try{localStorage.setItem("ct-proj-"+H.slot,JSON.stringify({q:{bpm:Q.bpm,swing:Q.swing,pat:Q.pat,d:Q.d},mute:H.mute,scale:H.scale,root:H.root}));H.msg="· saved to project "+(H.slot+1)}catch(e){H.msg="· saving is not available in this view"}}
+function loadProj(n){try{const j=JSON.parse(localStorage.getItem("ct-proj-"+n));if(!j)return false;Object.assign(Q,{bpm:j.q.bpm,swing:j.q.swing,pat:j.q.pat,d:j.q.d});H.mute=j.mute||{};H.scale=j.scale;H.root=j.root;H.slot=n;return true}catch(e){return false}}
+const hasProj=n=>{try{return!!localStorage.getItem("ct-proj-"+n)}catch(e){return false}};
+function seqPad(i){return undefined}
+const LEG={scales:"Scales",down:"Oct ▼",up:"Oct ▲",stp:"1-16 / 17-32",clear:"Clear",dup:"Duplicate",save:"Save",proj:"Projects",shift:"Shift",preset:"Preset",patterns:"Patterns",note:"Note",mixer:"Mixer",vel:"Velocity",fx:"FX",gate:"Gate",rec:"Record",ps:"Pattern Settings",play:"Play",tmp:"Tempo / Swing"};
+function hwDraw(){const el=$("#hwp");if(!el)return;
+ const lg=id=>id[0]==="t"&&id.length===2?TN[+id[1]]:LEG[id];
+ const b=(id,cl="")=>{const[a,sb]=lab(id),L=lg(id),isT=id[0]==="t"&&id.length===2,on=(id==="shift"&&H.sh)||(id==="play"&&H.play)||(id==="rec"&&H.rec)||(id==="stp"&&H.half)||(id==="clear"&&H.mod==="clear")||(id==="dup"&&H.mod==="dup")||(isT&&H.track===+id[1])||(ON[id]||[]).includes(H.view);
+  return `<div class="bw ${cl}"><button class="hb${on?" on":""}${id==="rec"?" rd":""}${isT?" tk":""}" data-h="${id}"${isT?` style="--tc:${TC[+id[1]]}"`:""}>${L}</button><span class=bc>${a.toLowerCase()!==L.toLowerCase()?a:"&nbsp;"}</span><span class=bs>${sb}</span></div>`},
+ kn=kmap().map((x,i)=>`<div class=ks>${knob(i,x.l,x.x&&x.x.init?x.x.init():(H.kv[kk(i)]??64),!x.x,x.x&&x.x.txt?x.x.txt():null)}</div>`),
+ pads=Array.from({length:32},(_,i)=>{const x=padInfo(i),st=x.col?` style="background:${mixc(x.col,x.op)};color:${x.op>.6?"#111":"#cfd3d8"}${x.op>.9&&!x.flat?";box-shadow:0 0 10px "+x.col:""}"`:"";return `<button class="hp ${x.c||""}" data-p=${i}${st}>${x.l}</button>`}),
+ mid=H.track===2||H.track===3;
+ el.innerHTML=`<div class=unit style="--tc:${TC[H.track]}"><div class=brand><b>circuit tracks</b><span>HACKS-RC · virtual panel</span></div>
+ <div class=panel><div class="ks m1">${knob("mf","Master filter",H.kv.mf??64)}</div>${kn.join("")}<div class="ks m2">${knob("mv","Master volume (no MIDI)",100,1)}</div>${b("scales","misc")}${["down","up","stp","tmp","clear","dup","save","proj","shift"].map(id=>b(id,"ra")).join("")}${b("preset","misc")}${["t0","t1","t2","t3","t4","t5","t6","t7"].map(id=>b(id,"rb")).join("")}${[0,1,2,3].map(r=>b(["note","vel","gate","ps"][r],"misc")+pads.slice(r*8,r*8+8).join("")).join("")}${["patterns","mixer","fx","rec","play"].map((id,i)=>b(id,"misc r"+(i+3))).join("")}</div>
+ <div class=note><b>${VN[H.view]} · ${TN[H.track]}${mid&&["note","preset","exp"].includes(H.view)?" · engine "+ENGL[H.eng]+(H.eng?" · page "+MPN[H.mp]:""):""}</b> ${H.msg}<br>${hint()}<br><span id=hwa>${H.act}</span></div></div>`}
+const act=new Map();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(b){press(b.dataset.h);hwDraw()}});
+document.addEventListener("change",e=>{if(e.target.id==="hwf")H.follow=e.target.checked?1:0});
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="bpm")Q.bpm=Math.max(20,Math.min(300,+e.target.value||120));if(i==="swg")Q.swing=+e.target.value;if(i==="ckx")Q.clk=e.target.checked?1:0;if(i==="sqx")Q.seq=e.target.checked?1:0});
+document.addEventListener("pointerdown",e=>{const p=e.target.closest("[data-p]");if(!p)return;const x=padInfo(+p.dataset.p),t=H.track;
+ if(x.step!=null){if(H.mod==="clear"){curPat(t).steps[x.step]=null;H.mod=null;hwDraw();return}H.held=x.step;H.heldId=e.pointerId;H.used=0;H.sel=x.step;p.classList.add("dn");return}
+ if(x.val!=null){const i=H.held!=null?H.held:H.sel;if(i!=null){setProp(x.vw,x.val,i);if(H.held!=null)H.used=1;hwDraw()}return}
+ if(x.n!=null){const ch=S[x.ch||TK[t]]-1,vel=H.fixed?100:Math.max(30,Math.min(127,Math.round(30+97*(e.offsetY/p.offsetHeight))));
+  if(H.held!=null&&t<=3){setStepNote(t,H.held,x.n);hwDraw()}else if(H.rec&&H.play)recNote(t,x.n,vel);
+  if(t<4)H.last[t]=x.n;if(x.smp!=null)H.smp[t]=x.smp;raw([0x90|ch,x.n,vel]);act.set(e.pointerId,[ch,x.n]);p.classList.add("dn");log(`ch${ch+1} note ${x.n} (${x.l}) vel ${vel}`)}
+ else if(x.pc!=null){const ch=S[TK[t]];raw([0xC0|(ch-1),x.pc]);log(`ch${ch} program change ${x.pc}`);H.pat[t]=x.pc;hwDraw()}
+ else if(x.tx){tx(x.tx,x.v);H.smp[t]=x.v;hwDraw()}
+ else if(x.a){x.a();hwDraw()}});
+// ---------- feedback from the device ----------
+let RM=null;const nameOf=tg=>{if(!RM){RM={};refRows().forEach(r=>(RM[r[3]]=RM[r[3]]||[]).push(r[1]))}return RM[tg]?[...new Set(RM[tg])].slice(0,3).join(" | "):""};
+function devAct(s){H.act="Device: "+s;log(H.act);const e=$("#hwa");if(e)e.textContent=H.act}
+function cands(){const o=[];for(let t=0;t<8;t++)for(const sh of[0,1])o.push({view:"note",track:t,sh});
+ for(const t of[2,3])for(let mp=0;mp<4;mp++)for(const sh of[0,1])o.push({view:"preset",track:t,mp,sh,eng:H.eng||2});
+ for(const p of[0,1])o.push({view:"mixer",mixp:p,sh:0});for(const f of[0,1])for(const sh of[0,1])o.push({view:"fx",fxm:f,sh});
+ for(const t of[0,1])o.push({view:"side",track:t,sh:0});for(let e=0;e<5;e++)o.push({view:"mfx",mfx:e,sh:0});return o}
+function devParam(ch,kind,a,b,v){const tg=kind==="cc"?"CC "+a:"NRPN "+a+":"+b,nm=nameOf(tg);devAct(`ch${ch} ${tg} = ${v}${nm?"  ("+nm+")":""}`);if(tab!=="hw")return;
+ if(ch===S.pr&&kind==="cc"&&a===74){H.kv.mf=v;return hwDraw()}
+ const keep={...H};let hit=null;
+ for(const c of[{},...cands()]){Object.assign(H,keep,c);const i=kmap().findIndex(m=>m.x&&m.x.t===kind&&m.x.a===a&&(kind==="cc"||m.x.b===b)&&S[m.x.k]===ch);if(i>=0){hit={c,i};break}}
+ Object.assign(H,keep);if(!hit||(!H.follow&&Object.keys(hit.c).length))return;
+ Object.assign(H,keep,hit.c);const x=kmap()[hit.i].x;H.kv[kk(hit.i)]=x.m?Math.round(v*127/x.m):v;hwDraw()}
+function devNote(ch,n,v){devAct(`ch${ch} note ${n} velocity ${v}`);if(tab!=="hw")return;
+ const t=TK.findIndex((k,i)=>S[k]===ch&&(i<4||DNT[i-4]===n));if(t<0)return;
+ if(H.follow){H.track=t;if(!stepV.includes(H.view)&&!(H.view==="chrom"&&t>3))H.view="note"}
+ hwDraw();for(let i=0;i<32;i++){const x=padInfo(i);if(x.n===n){const p=document.querySelector(`[data-p="${i}"]`);if(p){p.classList.add("dn");setTimeout(()=>p.classList.remove("dn"),220)}}}}
+const kd=new Map();
+function kVal(el){const k=el.dataset.k;if(k==="mf")return H.kv.mf??64;const x=kmap()[+k].x;return x&&x.init?x.init():(H.kv[kk(+k)]??64)}
+function kSet(el,v){const k=el.dataset.k;v=Math.max(0,Math.min(127,Math.round(v)));
+ el.querySelector("line").setAttribute("transform","rotate("+kAng(v)+" 20 20)");el.querySelector(".kv").textContent=v;
+ if(k==="mf"){H.kv.mf=v;tx({t:"cc",a:74,k:"pr",bias:0},v)}else{const x=kmap()[+k].x,pv=H.kv[kk(+k)]??64;H.kv[kk(+k)]=v;if(x.loc)el.querySelector(".kv").textContent=x.loc(v);else if(H.view==="mixer"&&H.sh&&!H.mixp){if(v!==pv)tx({...x,bias:0},v>pv?100:0)}else tx({...x,bias:0},x.m?Math.round(v*x.m/127):v)}}
+document.addEventListener("pointerdown",e=>{const el=e.target.closest(".kn");if(!el||el.classList.contains("off"))return;el.setPointerCapture(e.pointerId);kd.set(e.pointerId,{el,y:e.clientY,v:kVal(el),last:-1})});
+document.addEventListener("pointermove",e=>{const d=kd.get(e.pointerId);if(!d)return;const v=Math.max(0,Math.min(127,Math.round(d.v+(d.y-e.clientY)*.8)));if(v!==d.last){d.last=v;kSet(d.el,v)}});
+const kUp=e=>kd.delete(e.pointerId);document.addEventListener("pointerup",kUp);document.addEventListener("pointercancel",kUp);
+document.addEventListener("wheel",e=>{const el=e.target.closest(".kn");if(!el||el.classList.contains("off"))return;e.preventDefault();kSet(el,kVal(el)-Math.sign(e.deltaY)*2)},{passive:false});
+const hwUp=e=>{const a=act.get(e.pointerId);if(a){raw([0x80|a[0],a[1],0]);act.delete(e.pointerId)}
+ if(H.held!=null&&e.pointerId===H.heldId){if(!H.used)toggleStep(H.track,H.held);H.held=null;H.heldId=null;hwDraw();return}
+ document.querySelectorAll(".hp.dn").forEach(n=>n.classList.remove("dn"))};
+document.addEventListener("pointerup",hwUp);document.addEventListener("pointercancel",hwUp);
+// ---------- render & events ----------
+function render(){C=[];const rcOnly=["engine","fx"];if(!rc&&rcOnly.includes(tab))tab="synth";$("#view").innerHTML=V[tab]();
+ $("#tabs").innerHTML=TABS.filter(([k])=>rc||!rcOnly.includes(k)).map(([k,t])=>`<button data-t="${k}" class="${k===tab?"on":""}">${t}</button>`).join("");
+ if(tab==="ref")fillRef("");if(tab==="hw")hwDraw()}
+function fillRef(q){q=q.toLowerCase();$("#rt").innerHTML="<tr><th>Section<th>Parameter<th>Channel<th>Message</tr>"+refRows().filter(r=>!q||r.join(" ").toLowerCase().includes(q)).map(r=>"<tr>"+r.map(x=>"<td>"+x).join("")+"</tr>").join("")}
+const onVal=t=>{if(t.dataset.i==null)return;const v=+t.value;if(t.tagName==="INPUT")t.nextElementSibling.textContent=v;tx(C[+t.dataset.i],v)};
+document.addEventListener("input",e=>{if(e.target.type==="range")onVal(e.target);if(e.target.id==="q")fillRef(e.target.value)});
+document.addEventListener("change",e=>{const t=e.target,m={syn:"syn",mid:"mid",dr:"drum",mac:"mac",ms:"mslot",eng:"eng",pg:"pg",kt:"kt"};
+ if(t.tagName==="SELECT"&&t.dataset.i!=null)return onVal(t);
+ if(t.id==="oct"){sel.oct=+t.value;return render()}
+ if(m[t.id]){sel[m[t.id]]=["dr","mac","ms"].includes(t.id)?+t.value:t.value;render()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;render()}
+ if(t.dataset.rt){raw([+t.dataset.rt]);log("realtime "+t.textContent.trim())}
+ if(t.id==="pgs"){const n=Math.max(0,Math.min(127,+$("#pgn").value||0));raw([0xC0|(S[sel.pg]-1),n]);log(`ch${S[sel.pg]} program change ${n}`)}
+ if(t.id==="fs"||t.id==="fr"){rc=t.id==="fr";$("#fs").className=rc?"":"on";$("#fr").className=rc?"on":"";render()}});
+const nt=(el,on)=>{if(el&&el.dataset&&el.dataset.note){const ch=S[el.dataset.ch]-1;raw([(on?0x90:0x80)|ch,+el.dataset.note,on?100:0]);if(on)log(`ch${ch+1} note ${el.dataset.note}`)}};
+document.addEventListener("pointerdown",e=>nt(e.target.closest("button"),1));
+document.addEventListener("pointerup",e=>nt(e.target.closest("button"),0));
+document.addEventListener("pointercancel",e=>nt(e.target.closest("button"),0));
+$("#chs").innerHTML=Object.keys(CHN).map(k=>`<label class=note>${CHN[k]} ch <input type=number min=1 max=16 value=${S[k]} data-ch=${k}></label>`).join("");
+$("#chs").onchange=e=>{S[e.target.dataset.ch]=Math.max(1,Math.min(16,+e.target.value||1))};
+
+// ---------- Web MIDI ----------
+// Hardware button messages of the HACKS firmware: F0 00 20 29 01 64 | 04 <button> <track> 00 | F7 (shift: 08 01 / 08 00)
+let sx=null;
+function sxMsg(b){if(b[0]!==0||b[1]!==0x20||b[2]!==0x29||b[3]!==1||b[4]!==0x64)return;const c=b[5],a=b[6],p=b[7];
+ if(c===8){if(H.follow)H.sh=a===1?1:0;devAct("button Shift "+(a===1?"pressed":"released"));if(tab==="hw"&&H.follow)hwDraw();return}
+ if(c!==4)return;
+ if(!H.follow){devAct("button message "+a.toString(16)+"/"+p);return}
+ const go=(v,t)=>{if(t!=null&&t<8){if(t!==H.track)H.sel=null;H.track=t}H.view=v;if(v!=="exp")H.exp=0;if(v!=="preset"){H.engRow=0;H.vmRow=0}};let nm="";
+ switch(a){
+  case 3:go("note",p);nm="Note view";break;
+  case 8:go("exp",p);nm="Expanded Note";break;
+  case 2:if(p<8){const s2=p<2&&H.track===p&&H.view==="note";go(s2?"src":"preset",p);nm=(s2?"Synth source":"Preset / second press")+" · "+TN[p]}else{devAct("button 02/"+p);return}break;
+  case 4:go("vel",p);nm="Velocity";break;
+  case 5:go("gate",p);nm="Gate";break;
+  case 10:go("micro",p);nm="Micro step";break;
+  case 6:go("ps",p);nm="Pattern settings";break;
+  case 7:go("prob",p);nm="Probability";break;
+  case 11:if(H.sh){H.lock=!H.lock;nm="View lock"}else{go("patterns");nm="Patterns"}break;
+  case 12:go("mixer");nm="Mixer";break;
+  case 13:go("fx");nm="FX";break;
+  case 9:if(p===2){go("side");nm="Side chain"}else{devAct("button 09/"+p);return}break;
+  case 14:go("scales");nm="Scales";break;
+  default:devAct("unknown button message "+a.toString(16)+"/"+p);return}
+ devAct("button "+nm+([3,8,4,5,10,6,7].includes(a)&&p<8?" · "+TN[p]:""));if(tab==="hw")hwDraw()}
+const nr={};
+let dbgN=0;
+function onMsg(m){const d=m.data;if(dbgN<40){const r=[...d].filter(x=>x!==0xF8&&x!==0xFE);if(r.length){dbgN++;log("in: "+r.map(x=>x.toString(16).padStart(2,"0")).join(" "))}}let i=0,st=0;
+ while(i<d.length){const b=d[i];
+  if(sx){if(b===0xF7){sxMsg(sx);sx=null;i++;continue}if(b>=0xF8){rt(b);i++;continue}if(b&0x80){sx=null;continue}sx.push(b);i++;continue}
+  if(b===0xF0){sx=[];i++;continue}
+  if(b>=0xF8){rt(b);i++;continue}
+  if(b>=0xF0){i++;continue}
+  if(b&0x80){st=b;i++}
+  const t=st&0xF0,n=(t===0xC0||t===0xD0)?1:2;if(!st||i+n>d.length)break;
+  inMsg(t,(st&15)+1,d[i],n>1?d[i+1]:0);i+=n}}
+function rt(b){if(b===0xFA||b===0xFB||b===0xFC){H.play=b!==0xFC;devAct(b===0xFC?"Stop":b===0xFA?"Start":"Continue");if(tab==="hw")hwDraw()}}
+function inMsg(t,ch,a,v){const n=nr[ch]=nr[ch]||{};
+ if(t===0xB0){if(a===99){n.m=v;return}if(a===98){n.l=v;return}
+  const isN=a===6&&n.m!=null&&n.l!=null;
+  document.querySelectorAll("[data-i]").forEach(el=>{const c=C[+el.dataset.i];if(!c||S[c.k]!==ch)return;
+   if((isN&&c.t==="n"&&c.a===n.m&&c.b===n.l)||(a!==6&&c.t==="cc"&&c.a===a)){el.value=v-c.bias;if(el.tagName==="INPUT")el.nextElementSibling.textContent=el.value}});
+  if(a===100||a===101||a===38||(a===6&&!isN))return;
+  devParam(ch,isN?"n":"cc",isN?n.m:a,isN?n.l:0,v)}
+ else if(t===0x90&&v>0)devNote(ch,a,v);
+ else if(t===0xC0)devAct(`ch${ch} program change ${a}`)}
+let midiA=null;
+function refreshPorts(){const a=midiA;if(!a)return;
+ const fill=(el,list,lbl)=>{const prev=el.value;el.innerHTML=`<option value="">${lbl}</option>`+[...list.values()].map(p=>`<option value="${p.id}">${p.name}</option>`).join("");const all=[...list.values()],f=all.find(p=>p.id===prev)||all.find(p=>/circuit/i.test(p.name))||all[0];if(f)el.value=f.id};
+ fill($("#mo"),a.outputs,"No MIDI output");fill($("#mi"),a.inputs,"No MIDI input");
+ out=a.outputs.get($("#mo").value)||null;if(inp)inp.onmidimessage=null;inp=a.inputs.get($("#mi").value)||null;if(inp)inp.onmidimessage=onMsg;log(inp?"listening on input: "+inp.name:"no MIDI input selected");
+ $("#st").textContent=out?"output: "+out.name:"no port ("+a.outputs.size+" out / "+a.inputs.size+" in)"}
+$("#cn").onclick=async()=>{if(!navigator.requestMIDIAccess){log("No Web MIDI in this browser or view. On Android use Chrome itself, not an in-app browser.");return}
+ try{try{midiA=await navigator.requestMIDIAccess({sysex:true})}catch(x){log("SysEx permission refused ("+x.name+"): hardware button feedback is off");midiA=await navigator.requestMIDIAccess({sysex:false})}
+  midiA.onstatechange=e=>{log("port "+e.port.state+": "+e.port.name);refreshPorts()};
+  $("#mo").onchange=$("#mi").onchange=refreshPorts;refreshPorts();
+  log(midiA.outputs.size?"MIDI ready":"MIDI allowed, but no ports yet. Plug the Circuit Tracks in (USB OTG, device powered on); it will appear here automatically.")}catch(e){log("MIDI access failed: "+e.name+" "+e.message);if(e.name==="NotAllowedError")$("#diag").innerHTML="<b>Permission refused.</b> Usually the page is embedded and the host does not allow MIDI there, or the Chrome site permission is blocked. <button id=ot>Open in its own tab</button>"}};
+document.addEventListener("click",e=>{if(e.target.id==="ot")window.open(location.href,"_blank")});
+(function(){const m=[];if(!navigator.requestMIDIAccess)m.push("This browser or view has no Web MIDI (Android WebView and in-app browsers lack it). Open the link in Chrome.");
+ if(!window.isSecureContext)m.push("Page is not a secure context; Web MIDI needs https.");
+ try{if(window.top!==window.self)m.push("This page is embedded in another page, which can block the MIDI permission prompt. Open it directly in a Chrome tab.")}catch(e){m.push("Embedded page: open it directly in a Chrome tab if Connect fails.")}
+ $("#diag").innerHTML=m.join("<br>")})();
+render();
+</script>
+</body>
+</html>
